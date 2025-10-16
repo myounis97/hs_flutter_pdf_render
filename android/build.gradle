@@ -9,7 +9,7 @@ buildscript {
     }
 
     dependencies {
-        classpath 'com.android.tools.build:gradle:4.1.0'
+        classpath 'com.android.tools.build:gradle:8.6.0'
         classpath "org.jetbrains.kotlin:kotlin-gradle-plugin:$kotlin_version"
     }
 }
@@ -28,9 +28,10 @@ android {
     if (project.android.hasProperty("namespace")) {
         namespace("jp.espresso3389.pdf_render")
     }
-    
-    compileSdkVersion 31
-     
+
+    compileSdkVersion 35  // Update to match main project
+    ndkVersion '27.3.13750724'  // Move this up for clarity
+
     kotlinOptions {
         jvmTarget = '1.8'
     }
@@ -44,6 +45,17 @@ android {
     }
     defaultConfig {
         minSdkVersion 21
+        ndk {
+            abiFilters "arm64-v8a", "armeabi-v7a"
+        }
+        externalNativeBuild {
+            cmake {
+                // Remove the incorrect cppFlags and add proper CMake arguments
+                arguments "-DCMAKE_SHARED_LINKER_FLAGS=-Wl,-z,max-page-size=16384",
+                        "-DCMAKE_EXE_LINKER_FLAGS=-Wl,-z,max-page-size=16384"
+                abiFilters "arm64-v8a", "armeabi-v7a"
+            }
+        }
     }
     lintOptions {
         disable 'InvalidPackage'
